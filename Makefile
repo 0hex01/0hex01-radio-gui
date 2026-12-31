@@ -1,20 +1,17 @@
 CXX ?= g++
-CPPFLAGS += $(shell pkg-config --cflags gtkmm-3.0)
-CXXFLAGS ?= -O2 -g
-CXXFLAGS += -std=c++17 -Wall -Wextra -Wpedantic -pthread
-LDLIBS += $(shell pkg-config --libs gtkmm-3.0) -pthread
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra
+PKGS = gtkmm-3.0
 
-all: build/0hex01-radio-gui
+all: build/radio-gui-2.0
 
-build/0hex01-radio-gui: main.cpp vendor/json.hpp
+build/radio-gui-2.0: main.cpp | build
+	$(CXX) $(CXXFLAGS) main.cpp -o $@ `pkg-config --cflags --libs $(PKGS)` -pthread
+
+build:
 	mkdir -p build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) main.cpp -o $@ $(LDLIBS)
 
-install: all
-	install -Dm755 build/0hex01-radio-gui $(HOME)/.local/bin/0hex01-radio-gui
-	install -Dm644 radio.svg $(HOME)/.local/share/icons/hicolor/scalable/apps/0hex01-radio-gui.svg
-	mkdir -p $(HOME)/.local/share/applications
-	sed 's|@EXEC@|$(HOME)/.local/bin/0hex01-radio-gui|' 0hex01-radio-gui.desktop > $(HOME)/.local/share/applications/0hex01-radio-gui.desktop
+install: build/radio-gui-2.0
+	install -Dm755 build/radio-gui-2.0 ~/.local/bin/radio-gui-2.0
 
 clean:
 	rm -rf build
